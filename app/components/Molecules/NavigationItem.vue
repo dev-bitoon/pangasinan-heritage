@@ -1,10 +1,6 @@
 <template>
-  <NuxtLink :to="to" class="font-body text-sm font-medium transition-colors relative py-1" :class="linkClass">
+  <NuxtLink :to="to" class="draw-line font-body text-[15px] font-medium py-2 transition-colors duration-150" :class="linkClass" :aria-current="active ? 'page' : undefined">
     <slot />
-    <span
-      v-if="active"
-      class="absolute left-0 -bottom-1 w-full h-0.5 bg-heritage-gold-dark rounded-full"
-    />
   </NuxtLink>
 </template>
 
@@ -20,10 +16,8 @@ const props = withDefaults(defineProps<{
   light: false,
 })
 
-// active always wins (gold), otherwise color depends on whether the
-// header is floating over a photo (light) or on a solid background.
-const linkClass = computed(() => {
-  if (props.active) return 'text-heritage-gold-dark'
-  return props.light ? 'text-white hover:text-heritage-gold' : 'text-ink hover:text-heritage-navy'
-})
+// light: over the hero photograph or the chocolate ground
+const linkClass = computed(() => props.light
+  ? (props.active ? 'text-white' : 'text-white/80 hover:text-white')
+  : (props.active ? 'text-ink' : 'text-muted hover:text-ink'))
 </script>

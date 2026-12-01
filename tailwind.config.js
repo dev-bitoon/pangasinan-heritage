@@ -1,4 +1,6 @@
 /** @type {import('tailwindcss').Config} */
+// Palette dealt by the taste skill: "green-mat-chocolate" (bone ground,
+// forest green accent, chocolate ink). Type: Fraunces / Figtree.
 export default {
   content: [
     './app/**/*.{vue,js,ts}',
@@ -6,30 +8,33 @@ export default {
   theme: {
     extend: {
       colors: {
-        heritage: {
-          navy: '#0B2A4E',
-          'navy-dark': '#081B33',
-          gold: '#F0A500',
-          'gold-dark': '#C4870A',
+        bone: '#e5e1d8',
+        paper: '#efece5',
+        surface: '#dad5ca',
+        ink: '#2a1d17',
+        muted: '#54473e',
+        line: '#c9c2b5',
+        accent: {
+          DEFAULT: '#456f3a',
+          dark: '#365a2d',
+          light: '#a9c79c',
         },
-        cat: {
-          beaches: '#3B82F6',
-          nature: '#22C55E',
-          historical: '#A855F7',
-          wellness: '#F97316',
-          religious: '#EAB308',
+        cocoa: {
+          DEFAULT: '#2a1d17',
+          2: '#352822',
+          ink: '#e5e1d8',
+          muted: '#9e968e',
         },
-        ink: '#1A2233',
-        slate: '#5B6472',
-        mist: '#F5F7FA',
-       'mist-blue': '#A9C6E8',
-        line: '#E2E6EB',
       },
       fontFamily: {
-        display: ['"Playfair Display"', 'serif'],
-        body: ['Inter', 'sans-serif'],
+        display: ['Fraunces', 'Georgia', 'serif'],
+        body: ['Figtree', 'system-ui', 'sans-serif'],
+      },
+      transitionTimingFunction: {
+        ui: 'cubic-bezier(.2,.8,.2,1)',
+        enter: 'cubic-bezier(.22,1,.36,1)',
       },
     },
   },
-    plugins: [require('@tailwindcss/line-clamp')],
+  plugins: [require('@tailwindcss/line-clamp')],
 }

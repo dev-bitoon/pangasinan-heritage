@@ -1,19 +1,7 @@
 <template>
-  <div class="min-h-screen bg-mist flex flex-col">
-    <div
-      class="fixed top-0 left-0 h-[3px] z-[100]"
-      style="background: linear-gradient(90deg, #F0A500, #C4870A)"
-      :style="{ width: loading ? '100%' : '0%', opacity: loading ? 1 : 0, transition: 'width 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease-out' }"
-    />
-
-    <OrganismsHeaderNavigation />
-
-    <main class="flex-1">
-      <NuxtPage />
-    </main>
-
-    <OrganismsFooterSection />
-  </div>
+  <OrganismsHeaderNavigation :loading="loading" />
+  <NuxtPage />
+  <OrganismsFooterSection />
 </template>
 
 <script setup lang="ts">

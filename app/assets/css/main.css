@@ -2,47 +2,150 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Scroll-reveal: elements fade + rise into view once, then stay visible */
-@layer utilities {
-  [data-reveal] {
-    opacity: 0;
-    transform: translateY(24px);
-    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
-    transition-delay: var(--reveal-delay, 0ms);
-  }
-  [data-reveal].is-visible {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/*
+  Design: taste skill deal. Palette "green-mat-chocolate", type Fraunces / Figtree.
+  Motion layer (taste skill motion.md): hero entrance once on load, one dealt moment
+  a page (public/assets/moments), and hover / press on every link, button, card
+  and linked photograph. Nothing else moves on scroll.
+*/
+:root {
+  --bg: #e5e1d8; --surface: #dad5ca; --ink: #2a1d17; --muted: #54473e;
+  --accent: #456f3a; --accent-ink: #ffffff; --line: #c9c2b5;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-text: "Figtree", system-ui, sans-serif;
+  --display-weight: 400;
+  --display-tracking: -0.02em;
+  --t-h2: clamp(2rem, 1.2rem + 3vw, 3.5rem);
+
+  --m-in: 150ms; --m-out: 120ms; --m-press: 90ms;
+  --m-image: 600ms; --m-image-out: 400ms;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --ease-enter: cubic-bezier(.22, 1, .36, 1);
 }
 
+/* An inverse (chocolate) section re-points the tokens the moments read */
+.ground-cocoa {
+  --bg: #2a1d17; --surface: #352822; --ink: #e5e1d8; --muted: #9e968e; --accent: #a9c79c;
+  background: var(--bg);
+  color: var(--ink);
+}
 
-/* Page transitions (fade between routes) */
-.page-enter-active,
-.page-leave-active {
-  transition: opacity 2s ease, transform 2s ease;
+html { background: #2a1d17; }
+
+/* One container on every section, the nav and the footer: equal margins */
+.wrap {
+  width: min(100% - 2 * clamp(20px, 5.6vw, 80px), 1280px);
+  margin-inline: auto;
 }
-.page-enter-from,
-.page-leave-to {
-  opacity: 0;
-  transform: translateY(40px);
-  outline: 10px solid red !important;
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-text);
+  -webkit-font-smoothing: antialiased;
 }
-/* Respect users who've asked their OS to reduce motion */
-@media (prefers-reduced-motion: reduce) {
-  [data-reveal] {
-    transition: none !important;
-    opacity: 1 !important;
-    transform: none !important;
-  }
-  .page-enter-active,
-  .page-leave-active {
-    transition: none !important;
-  }
+.font-display {
+  font-variation-settings: 'SOFT' 30, 'WONK' 0;
+  letter-spacing: var(--display-tracking);
 }
+
+/* ---------------------------------------------------------------- hero entrance
+   The h1 rises line by line out of its mask, then the lead and buttons settle,
+   while the picture settles from a slight zoom. About 1.1 s, once. */
+.line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+.line-mask > span {
+  display: block;
+  animation: line-rise 0.9s var(--ease-enter) both;
+  animation-delay: var(--d, 0s);
+}
+@keyframes line-rise {
+  from { transform: translateY(110%); }
+  to { transform: none; }
+}
+.enter-fade {
+  animation: enter-fade 0.7s var(--ease-enter) both;
+  animation-delay: var(--d, 0.45s);
+}
+@keyframes enter-fade {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.enter-media {
+  animation: enter-media 1.4s var(--ease-enter) both;
+}
+@keyframes enter-media {
+  from { transform: scale(1.06); }
+  to { transform: none; }
+}
+
+/* ---------------------------------------------------------------- hover and press
+   Buttons step and press; linked cards lift 2px; linked photographs zoom 1.03 in
+   their frame; links draw their underline. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 1.5rem;
+  border-radius: 999px;
+  font-family: var(--font-text);
+  font-weight: 500;
+  font-size: 1rem;
+  transition: transform var(--m-out) var(--ease), background-color var(--m-out) var(--ease), color var(--m-out) var(--ease), border-color var(--m-out) var(--ease);
+}
+.btn:hover { transform: translateY(-1px); transition-duration: var(--m-in); }
+.btn:active { transform: translateY(0) scale(0.97); transition-duration: var(--m-press); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.btn .btn__arrow { transition: transform var(--m-in) var(--ease); }
+.btn:hover .btn__arrow { transform: translateX(3px); }
+
+.lift {
+  transition: transform var(--m-out) var(--ease);
+}
+.lift:hover { transform: translateY(-2px); transition-duration: var(--m-in); }
+
+.photo-zoom { overflow: hidden; }
+.photo-zoom img { transition: transform var(--m-image-out) var(--ease); }
+.group:hover .photo-zoom img,
+a.photo-zoom:hover img,
+button.photo-zoom:hover img { transform: scale(1.03); transition-duration: var(--m-image); }
+
+.draw-line { position: relative; }
+.draw-line::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 240ms var(--ease);
+}
+.draw-line:hover::after,
+.draw-line:focus-visible::after,
+.draw-line[aria-current='page']::after { transform: scaleX(1); }
+
 /* Shared-element transition timing (View Transitions API) */
 ::view-transition-old(*),
 ::view-transition-new(*) {
   animation-duration: 0.45s;
   animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ---------------------------------------------------------------- reduced motion
+   Everything rests; nothing stays hidden. */
+@media (prefers-reduced-motion: reduce) {
+  .line-mask > span,
+  .enter-fade,
+  .enter-media { animation: none !important; }
+  .btn, .lift, .photo-zoom img, .draw-line::after { transition: none !important; }
+  .btn:hover, .lift:hover { transform: none; }
+  .group:hover .photo-zoom img, a.photo-zoom:hover img, button.photo-zoom:hover img { transform: none; }
 }

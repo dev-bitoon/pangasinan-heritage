@@ -1,204 +1,128 @@
 <template>
-  <div>
-    <!-- Hero -->
-    <section class="relative h-screen flex items-center overflow-hidden">
-      <AtomsImage
-        v-for="(photo, i) in heroPhotos"
-        :key="photo"
-        :src="photo"
-        alt="Scenic views of Pangasinan"
-        :width="1920"
-        :height="1080"
-        :rounded="false"
-        format="webp"
-        quality="70"
-        :loading="i === 0 ? 'eager' : 'lazy'"
-        :fetchpriority="i === 0 ? 'high' : 'auto'"
-        class="absolute inset-0 w-full h-full"
-        :style="{ opacity: i === activePhoto ? 1 : 0, transition: 'opacity 1.8s ease-in-out' }"
-      />
-      <div class="absolute inset-0 bg-heritage-navy-dark/50" />
-
-      <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 w-full text-center">
-        <AtomsTypography variant="eyebrow" color="text-heritage-gold" class="tracking-[0.3em] block mb-4">
-          Philippines · Pangasinan
-        </AtomsTypography>
-        <h1 class="!text-5xl sm:!text-7xl !leading-[1.05] mb-2">
-          <span class="font-display italic font-normal text-white">Discover the Heritage</span>
-          <span class="font-display italic font-normal text-white/80 text-3xl sm:text-4xl align-middle mx-1">of</span>
-          <span class="font-display font-bold text-heritage-gold">Pangasinan</span>
-        </h1>
-        <AtomsTypography variant="body" color="text-white/90" class="mt-6 max-w-xl mx-auto">
-          Explore the stories, traditions, landmarks, and cultural treasures that shape the identity of Pangasinan.
-        </AtomsTypography>
-        <div class="flex flex-wrap justify-center gap-3 mt-8">
-          <AtomsButton variant="secondary" icon="heroicons:arrow-right" icon-position="right" @click="navigateTo('/destinations')">
-            Explore Destinations
-          </AtomsButton>
-          <AtomsButton variant="outline-light" @click="navigateTo('/heritage')">
-            Learn Our Heritage
-          </AtomsButton>
-        </div>
-      </div>
-
-      <div class="absolute bottom-8 inset-x-0 flex flex-col items-center gap-2 z-10">
-        <AtomsTypography variant="caption" color="text-white/70" class="tracking-[0.3em] text-[10px]">
-          Scroll to Explore
-        </AtomsTypography>
-        <AtomsIcon name="heroicons:chevron-down" size="sm" color="text-white/70" />
-      </div>
-
-      <div class="absolute bottom-0 inset-x-0 h-24 bg-gradient-to-b from-transparent to-heritage-navy-dark/50 pointer-events-none" />
-    </section>
-
-    <!-- Category pills -->
-    <section class="bg-mist- max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <AtomsTypography variant="caption" color="text-heritage-navy font-semibold uppercase tracking-wide" class="text-xs block mb-3">
-        Browse by Category
-      </AtomsTypography>
-      <div class="flex flex-wrap gap-3">
-        <button
-          type="button"
-          class="px-4 py-2 rounded-full text-sm font-body font-medium transition-colors"
-          :class="activeCategory === null ? 'bg-heritage-navy text-white' : 'bg-white border border-line text-ink hover:border-heritage-navy'"
-          @click="activeCategory = null"
-        >
-          All
-        </button>
-        <button
-          v-for="cat in categories" :key="cat" type="button"
-          class="px-4 py-2 rounded-full text-sm font-body font-medium transition-colors"
-          :class="activeCategory === cat ? 'bg-heritage-navy text-white' : 'bg-white border border-line text-ink hover:border-heritage-navy'"
-          @click="activeCategory = cat"
-        >
-          {{ cat }}
-        </button>
-      </div>
-    </section>
-
-    <!-- Top destinations -->
-    <section class="bg-mist- max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-4">
-      <div class="flex items-center justify-between mb-4">
-        <div>
-          <AtomsTypography variant="caption" color="text-heritage-navy font-semibold uppercase tracking-wide" class="text-xs block mb-1">
-            Top Destinations
-          </AtomsTypography>
-          <AtomsTypography variant="heading" color="text-ink" class="text-xl">Must-Visit Destinations</AtomsTypography>
-        </div>
-        <NuxtLink to="/destinations" class="hidden sm:inline-flex items-center gap-1 text-sm font-body font-semibold text-heritage-navy hover:text-heritage-gold-dark transition-colors">
-          View All Destinations
-          <AtomsIcon name="heroicons:arrow-right" size="sm" />
-        </NuxtLink>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <MoleculesHeritageCard v-for="(dest, i) in topDestinations" :key="dest.to" v-reveal="i * 80" v-bind="dest" />
-      </div>
-    </section>
-
-    <!-- More to explore: Heritage & Culture -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div class="flex items-center justify-between mb-3">
-        <AtomsTypography variant="caption" color="text-heritage-navy font-semibold uppercase tracking-wide" class="text-xs block">
-          More to Explore
-        </AtomsTypography>
-        <NuxtLink to="/heritage" class="hidden sm:inline-flex items-center gap-1 text-sm font-body font-semibold text-heritage-navy hover:text-heritage-gold-dark transition-colors">
-          View All Heritage &amp; Culture
-          <AtomsIcon name="heroicons:arrow-right" size="sm" />
-        </NuxtLink>
-      </div>
-      <div class="bg-white rounded-2xl px-4 sm:px-6 sm:grid sm:grid-cols-2 sm:gap-x-10 divide-y divide-line sm:divide-y-0">
-        <MoleculesDestinationListItem
-          v-for="(item, i) in moreHeritage" :key="item.name" v-bind="item"
-          v-reveal="i * 80"
-          class="sm:border-b sm:border-line"
+  <main id="main">
+    <!-- Hero: one photograph settling while the headline rises line by line -->
+    <section class="hero relative h-[100svh] min-h-[600px] flex items-end overflow-hidden bg-cocoa" data-enter>
+      <div class="hero__bg absolute inset-0 enter-media">
+        <AtomsImage
+          src="/images/hundred_island1.jpg"
+          alt="Hundred Islands off Alaminos"
+          :width="1920"
+          :height="1080"
+          :rounded="false"
+          sizes="xs:1000px sm:1280px md:1600px lg:1920px xl:1920px xxl:1920px"
+          loading="eager"
+          fetchpriority="high"
+          class="w-full h-full"
         />
+        <div class="absolute inset-0 bg-gradient-to-t from-cocoa/90 via-cocoa/60 to-cocoa/50 sm:to-cocoa/25" />
       </div>
-      <div class="flex justify-center mt-6 sm:hidden">
-        <NuxtLink to="/heritage" class="inline-flex items-center gap-1 text-sm font-body font-semibold text-heritage-navy hover:text-heritage-gold-dark transition-colors">
-          View All Heritage &amp; Culture
-          <AtomsIcon name="heroicons:arrow-right" size="sm" />
-        </NuxtLink>
+
+      <div class="wrap relative pb-16 sm:pb-20">
+        <div class="max-w-4xl">
+          <p class="enter-fade font-body text-white mb-5" style="--d: 0s">Philippines, Ilocos Region</p>
+          <AtomsSplitText
+            :lines="['Islands, shrines', 'and festivals of', 'Pangasinan']"
+            class="font-display text-white text-[3.2rem] sm:text-7xl lg:text-[6.5rem] leading-[0.98]"
+          />
+          <div>
+            <p class="enter-fade font-body text-lg text-white mt-7 max-w-xl" style="--d: 0.5s">
+              A guide to the province's 48 towns and cities, from the Hundred Islands off Alaminos to the basilica in Manaoag.
+            </p>
+            <div class="enter-fade flex flex-wrap gap-3 mt-7" style="--d: 0.62s">
+              <AtomsButton to="/destinations" variant="light" icon="heroicons:arrow-right" icon-position="right">
+                Explore destinations
+              </AtomsButton>
+              <AtomsButton to="/#festivals" variant="outline-light">
+                See the festivals
+              </AtomsButton>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- Newsletter -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-      <div class="bg-heritage-navy/5 border border-heritage-navy/10 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6">
-        <div class="w-12 h-12 rounded-full bg-heritage-navy flex items-center justify-center flex-shrink-0">
-          <AtomsIcon name="heroicons:envelope" size="md" color="text-white" />
-        </div>
-        <div class="flex-1 text-center sm:text-left">
-          <AtomsTypography variant="subheading" color="text-ink" class="text-base">Stay Updated!</AtomsTypography>
-          <AtomsTypography variant="body" color="text-slate" class="text-sm mt-1">
-            Subscribe to our newsletter for the latest updates on destinations, events, and travel tips in Pangasinan.
-          </AtomsTypography>
-        </div>
-        <form class="flex w-full sm:w-auto gap-2" @submit.prevent="subscribed = true">
-          <label for="newsletter-email" class="sr-only">Email address</label>
-          <input
-            id="newsletter-email" v-model="email" type="email" required
-            placeholder="Enter your email"
-            class="flex-1 sm:w-56 border border-line rounded-lg px-4 py-2.5 font-body text-sm text-ink outline-none focus:border-heritage-navy"
-          >
-          <AtomsButton type="submit" variant="primary">Subscribe</AtomsButton>
-        </form>
+    <!-- 1. Where the name comes from: word-highlight moment (taste skill) -->
+    <section class="ground-cocoa min-h-screen flex items-center py-24" data-moment="word-highlight" aria-labelledby="ink-heading">
+      <div class="wrap">
+        <h2 id="ink-heading" class="font-body text-cocoa-muted mb-8">Where the name comes from</h2>
+        <p class="mo-wh__text">
+          Pangasinan means <strong>land of salt.</strong> For centuries its coast made salt, its rivers fed the bangus ponds of Dagupan, and its towns built churches and fiestas around both.
+        </p>
       </div>
-      <p v-if="subscribed" class="text-sm font-body text-heritage-navy mt-3 text-center sm:text-left">
-        Thanks — you're subscribed with {{ email }}.
-      </p>
     </section>
-  </div>
+
+    <!-- 2. Places to visit -->
+    <section id="destinations" class="py-20 sm:py-28">
+      <div class="wrap">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <h2 class="font-display text-4xl sm:text-6xl text-ink">{{ activeCategory ?? 'Places to visit first' }}</h2>
+          <NuxtLink :to="allLink" class="draw-line self-start sm:self-auto inline-flex items-center gap-1.5 font-body font-medium text-ink py-3">
+            {{ activeCategory ? 'Open in destinations' : 'All destinations' }}
+            <AtomsIcon name="heroicons:arrow-right" size="sm" />
+          </NuxtLink>
+        </div>
+
+        <div class="flex flex-wrap gap-2 mb-10" role="group" aria-label="Filter destinations by category">
+          <button
+            v-for="cat in [null, ...destinationCategories]"
+            :key="cat ?? 'all'"
+            type="button"
+            class="btn !min-h-[44px] !px-4 !text-[15px] border"
+            :class="activeCategory === cat ? 'bg-ink text-bone border-ink' : 'border-ink/20 text-ink hover:border-ink'"
+            :aria-pressed="activeCategory === cat"
+            @click="activeCategory = cat"
+          >
+            {{ cat ?? 'Top picks' }}
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
+          <MoleculesHeritageCard v-for="dest in shownDestinations" :key="dest.to" v-bind="dest" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Festivals, in calendar order -->
+    <section id="festivals" class="py-20 sm:py-28 border-t border-line">
+      <div class="wrap">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <h2 class="font-display text-4xl sm:text-6xl text-ink">Festivals through the year</h2>
+          <NuxtLink to="/heritage" class="draw-line self-start sm:self-auto inline-flex items-center gap-1.5 font-body font-medium text-ink py-3">
+            Festivals, crafts and food
+            <AtomsIcon name="heroicons:arrow-right" size="sm" />
+          </NuxtLink>
+        </div>
+        <OrganismsFestivalPanels :festivals="festivals" />
+      </div>
+    </section>
+
+    <!-- 4. Towns in this guide: each name leads to what the town is known for here -->
+    <section class="bg-surface py-16 sm:py-24" aria-labelledby="towns-heading">
+      <div class="wrap">
+        <h2 id="towns-heading" class="font-body text-muted mb-6">Towns in this guide</h2>
+        <ul class="flex flex-wrap items-baseline gap-x-4 gap-y-1 font-display text-ink text-4xl sm:text-6xl lg:text-7xl leading-[1.12]">
+          <li v-for="(town, i) in guideTowns" :key="town.name" class="flex items-baseline gap-x-4">
+            <NuxtLink :to="town.to" class="draw-line hover:text-accent transition-colors duration-150">{{ town.name }}</NuxtLink>
+            <span v-if="i < guideTowns.length - 1" class="text-accent" aria-hidden="true">/</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { destinations, festivals } from '~/data/destinations'
+import { ref, computed } from 'vue'
+import { destinations, festivals, guideTowns, destinationCategories } from '~/data/destinations'
 
-// Rotating hero background — cycles through photos with a slow crossfade.
-// All images are stacked absolutely; only opacity changes, so this never
-// conflicts with layout, scroll-reveal, or any other animation on the page.
-// Self-hosted locally (public/images/) instead of hotlinked from external
-// sites, for faster, more reliable loading and full control over file size.
-const heroPhotos = [
-  '/images/bolinao_falls.jpg',
-  '/images/hundred_island1.jpg',
-  '/images/Manaog.jpg',
-]
-const activePhoto = ref(0)
-let rotateTimer: ReturnType<typeof setInterval> | undefined
-
-onMounted(() => {
-  rotateTimer = setInterval(() => {
-    activePhoto.value = (activePhoto.value + 1) % heroPhotos.length
-  }, 6000)
-})
-onUnmounted(() => {
-  if (rotateTimer) clearInterval(rotateTimer)
-})
-
-const categories = ['Beaches & Islands', 'Nature & Adventure', 'Historical & Cultural', 'Wellness & Relaxation', 'Religious Sites']
 const activeCategory = ref<string | null>(null)
-const email = ref('')
-const subscribed = ref(false)
+const allLink = computed(() => activeCategory.value ? `/destinations?category=${encodeURIComponent(activeCategory.value)}` : '/destinations')
 
-const topDestinations = computed(() =>
-  destinations.filter((d) => ['hundred-islands', 'cape-bolinao', 'balungao-hotspring'].includes(d.slug)).map((d) => ({ ...d, to: `/destinations/${d.slug}` }))
-)
-
-// "More to Explore" now surfaces heritage & culture content (festivals)
-// instead of more destinations. tagColorClass matches the gold/navy month
-// badge style used for festivals on the Heritage page, instead of the
-// destination category color (which would otherwise default to purple
-// for an arbitrary 'Historical & Cultural' category that doesn't really apply).
-const moreHeritage = computed(() =>
-  festivals.map((f) => ({
-    name: f.name,
-    description: f.description,
-    image: f.image,
-    tag: f.month,
-    tagColorClass: 'bg-heritage-gold text-heritage-navy',
-    to: '/heritage',
-  }))
-)
+const topPicks = ['hundred-islands', 'cape-bolinao', 'balungao-hotspring']
+const shownDestinations = computed(() => {
+  const list = activeCategory.value
+    ? destinations.filter((d) => d.category === activeCategory.value)
+    : destinations.filter((d) => topPicks.includes(d.slug))
+  return list.map((d) => ({ ...d, to: `/destinations/${d.slug}` }))
+})
 </script>

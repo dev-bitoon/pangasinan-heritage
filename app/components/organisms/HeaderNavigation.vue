@@ -1,29 +1,23 @@
 <template>
-  <header
-    class="fixed top-0 inset-x-0 z-50 bg-transparent border-b border-transparent"
-  >
-    <!-- Scrim: on non-home pages, always fully visible (those pages don't
-         have a full-height dark hero to lean on). On the home page, it
-         starts invisible and fades in once the user scrolls past the
-         hero — the hero's own overlay covers the top, this covers the rest. -->
+  <header class="nav fixed top-0 inset-x-0 z-50">
     <div
-      class="absolute inset-0 -z-10 bg-gradient-to-b from-heritage-navy/50 to-heritage-navy/50 pointer-events-none transition-opacity duration-300"
-      :class="(!isHome || isScrolled) ? 'opacity-100' : 'opacity-0'"
+      class="absolute top-0 left-0 h-[3px] bg-accent"
+      :style="{ width: loading ? '100%' : '0%', opacity: loading ? 1 : 0, transition: 'width 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease-out' }"
+      aria-hidden="true"
+    />
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-3 focus:rounded-full focus:bg-bone focus:text-ink">Skip to content</a>
+    <!-- Ground: clear over the home hero until the page scrolls, then bone -->
+    <div
+      class="absolute inset-0 -z-10 border-b transition-colors duration-300"
+      :class="solid ? 'bg-bone/95 backdrop-blur-md border-line' : 'bg-transparent border-transparent'"
       aria-hidden="true"
     />
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="wrap">
       <div class="flex items-center justify-between h-16 sm:h-20">
-        <NuxtLink to="/" class="flex items-center gap-2">
-          <AtomsIcon name="heroicons:map" size="lg" color="text-white" />
-          <div class="leading-tight">
-            <AtomsTypography variant="subheading" color="text-white" class="text-base">
-              Pangasinan
-            </AtomsTypography>
-            <AtomsTypography variant="caption" color="text-white/80" class="text-[10px] uppercase tracking-wide block">
-              Heritage Digital Showcase
-            </AtomsTypography>
-          </div>
+        <NuxtLink to="/" class="flex items-baseline gap-2" :class="solid ? 'text-ink' : 'text-white'">
+          <span class="font-display text-2xl">Pangasinan</span>
+          <span class="hidden sm:inline font-body text-xs" :class="solid ? 'text-muted' : 'text-white/75'">Heritage guide</span>
         </NuxtLink>
 
         <nav class="hidden md:flex items-center gap-8" aria-label="Main navigation">
@@ -31,28 +25,32 @@
             v-for="item in navItems"
             :key="item.to"
             :to="item.to"
-            :active="item.to === currentPath"
-            light
+            :active="isActive(item.to)"
+            :light="!solid"
           >
             {{ item.label }}
           </MoleculesNavigationItem>
         </nav>
 
-        <div class="flex items-center gap-4">
-          <button
-            type="button"
-            aria-label="Search"
-            class="hidden sm:flex text-white hover:text-heritage-gold transition-colors"
+        <div class="flex items-center gap-2">
+          <NuxtLink
+            to="/destinations#destination-search"
+            aria-label="Search destinations"
+            class="hidden sm:flex w-11 h-11 items-center justify-center rounded-full transition-colors duration-150"
+            :class="solid ? 'text-ink hover:bg-ink/5' : 'text-white hover:bg-white/10'"
           >
             <AtomsIcon name="heroicons:magnifying-glass" size="md" />
-          </button>
+          </NuxtLink>
           <button
             type="button"
-            aria-label="Open menu"
-            class="md:hidden text-white transition-colors"
+            :aria-label="mobileOpen ? 'Close menu' : 'Open menu'"
+            :aria-expanded="mobileOpen"
+            aria-controls="mobile-nav"
+            class="md:hidden w-11 h-11 flex items-center justify-center rounded-full transition-colors duration-150"
+            :class="solid ? 'text-ink hover:bg-ink/5' : 'text-white hover:bg-white/10'"
             @click="mobileOpen = !mobileOpen"
           >
-            <AtomsIcon name="heroicons:bars-3" size="md" />
+            <AtomsIcon :name="mobileOpen ? 'heroicons:x-mark' : 'heroicons:bars-3'" size="md" />
           </button>
         </div>
       </div>
@@ -60,23 +58,28 @@
 
     <nav
       v-if="mobileOpen"
-      class="md:hidden border-t border-line px-4 py-3 flex flex-col gap-4 bg-white shadow-lg"
+      id="mobile-nav"
+      class="md:hidden h-[calc(100svh-4rem)] px-[clamp(20px,5.6vw,80px)] pt-8 flex flex-col gap-2 bg-bone"
       aria-label="Mobile navigation"
     >
-      <MoleculesNavigationItem
+      <NuxtLink
         v-for="item in navItems"
         :key="item.to"
         :to="item.to"
-        :active="item.to === currentPath"
+        class="font-display text-4xl py-3 border-b border-line"
+        :class="isActive(item.to) ? 'text-accent' : 'text-ink'"
+        :aria-current="isActive(item.to) ? 'page' : undefined"
       >
         {{ item.label }}
-      </MoleculesNavigationItem>
+      </NuxtLink>
     </nav>
   </header>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+
+defineProps<{ loading?: boolean }>()
 
 const mobileOpen = ref(false)
 const isScrolled = ref(false)
@@ -94,12 +97,17 @@ onUnmounted(() => {
 })
 
 const route = useRoute()
-const currentPath = computed(() => route.path)
-const isHome = computed(() => route.path === '/')
+watch(() => route.fullPath, () => { mobileOpen.value = false })
+
+// Pages whose first screen is a dark photograph or chocolate ground start clear
+const overDark = computed(() => route.path === '/' || route.path === '/heritage' || route.path === '/destinations' || route.path.startsWith('/destinations/'))
+const solid = computed(() => !overDark.value || isScrolled.value || mobileOpen.value)
+
+const isActive = (to: string) => to === '/' ? route.path === '/' : route.path.startsWith(to)
 
 const navItems = [
   { label: 'Home', to: '/' },
   { label: 'Destinations', to: '/destinations' },
-  { label: 'Heritage & Culture', to: '/heritage' },
+  { label: 'Heritage and culture', to: '/heritage' },
 ]
 </script>
